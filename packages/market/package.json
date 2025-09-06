@@ -1,0 +1,83 @@
+{
+  "name": "@edgehog/market",
+  "version": "0.0.0",
+  "description": "Market data ingestion, backfill, and querying for EdgeHog trading platform",
+  "keywords": [
+    "backfill",
+    "backtest",
+    "backtesting",
+    "binance",
+    "bybit",
+    "bun",
+    "ccxt",
+    "crypto",
+    "cryptocurrency",
+    "edgehog",
+    "fintech",
+    "ingestion",
+    "market-data",
+    "ohlcv",
+    "postgresql",
+    "timescaledb",
+    "trading",
+    "typescript"
+  ],
+  "author": {
+    "name": "Kriasoft",
+    "url": "https://github.com/kriasoft/edgehog"
+  },
+  "license": "Apache-2.0",
+  "homepage": "https://edgehog.dev",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kriasoft/edgehog.git",
+    "directory": "packages/market"
+  },
+  "bugs": {
+    "url": "https://github.com/kriasoft/edgehog/issues",
+  },
+  "engines": {
+    "bun": ">=1.3.0"
+  },
+  "type": "module",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": {
+      "bun": {
+        "types": "./src/index.ts",
+        "import": "./src/index.ts"
+      },
+      "deno": {
+        "types": "./src/index.ts",
+        "import": "./src/index.ts"
+      },
+      "default": {
+        "types": "./src/index.ts",
+        "import": "./src/index.ts"
+      }
+    },
+    "./ingestion": {
+      "bun": {
+        "types": "./src/ingestion/index.ts",
+        "import": "./src/ingestion/index.ts"
+      },
+      "default": {
+        "types": "./src/ingestion/index.ts",
+        "import": "./src/ingestion/index.ts"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "sideEffects": false,
+  "files": [
+    "src"
+  ],
+  "dependencies": {
+    "ccxt": "^4.5.12"
+  },
+  "devDependencies": {},
+  "scripts": {
+    "build": "echo 'Market package ready (Bun runtime - no compilation needed)'",
+    "prepublishOnly": "bun run build"
+  }
+}

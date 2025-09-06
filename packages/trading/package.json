@@ -1,0 +1,59 @@
+{
+  "name": "@edgehog/trading",
+  "version": "0.0.0",
+  "description": "Trading ledger and execution engine for EdgeHog SDK",
+  "keywords": [
+    "backtest",
+    "backtesting",
+    "bun",
+    "crypto",
+    "edgehog",
+    "execution",
+    "fintech",
+    "ledger",
+    "trading",
+    "typescript"
+  ],
+  "author": {
+    "name": "Kriasoft",
+    "url": "https://github.com/kriasoft/edgehog"
+  },
+  "license": "Apache-2.0",
+  "homepage": "https://edgehog.dev",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kriasoft/edgehog.git",
+    "directory": "packages/trading"
+  },
+  "bugs": {
+    "url": "https://github.com/kriasoft/edgehog/issues",
+  },
+  "engines": {
+    "bun": ">=1.3.0"
+  },
+  "type": "module",
+  "types": "./index.ts",
+  "exports": {
+    ".": {
+      "bun": {
+        "types": "./index.ts",
+        "import": "./index.ts"
+      },
+      "default": {
+        "types": "./index.ts",
+        "import": "./index.ts"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "sideEffects": false,
+  "files": [
+    "index.ts"
+  ],
+  "dependencies": {},
+  "devDependencies": {},
+  "scripts": {
+    "build": "echo 'Trading package ready (Bun runtime - no compilation needed)'",
+    "prepublishOnly": "bun run build"
+  }
+}

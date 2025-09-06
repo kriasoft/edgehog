@@ -1,0 +1,58 @@
+{
+  "name": "@edgehog/utils",
+  "version": "0.0.0",
+  "description": "Shared utilities for EdgeHog trading SDK",
+  "keywords": [
+    "backtest",
+    "backtesting",
+    "bun",
+    "crypto",
+    "edgehog",
+    "fintech",
+    "trading",
+    "typescript",
+    "utils"
+  ],
+  "author": {
+    "name": "Kriasoft",
+    "url": "https://github.com/kriasoft/edgehog"
+  },
+  "license": "Apache-2.0",
+  "homepage": "https://edgehog.dev",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kriasoft/edgehog.git",
+    "directory": "packages/utils"
+  },
+  "bugs": {
+    "url": "https://github.com/kriasoft/edgehog/issues",
+  },
+  "engines": {
+    "bun": ">=1.3.0"
+  },
+  "type": "module",
+  "types": "./index.ts",
+  "exports": {
+    ".": {
+      "bun": {
+        "types": "./index.ts",
+        "import": "./index.ts"
+      },
+      "default": {
+        "types": "./index.ts",
+        "import": "./index.ts"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "sideEffects": false,
+  "files": [
+    "index.ts"
+  ],
+  "dependencies": {},
+  "devDependencies": {},
+  "scripts": {
+    "build": "echo 'Utils package ready (Bun runtime - no compilation needed)'",
+    "prepublishOnly": "bun run build"
+  }
+}

@@ -1,0 +1,47 @@
+# Lightweight TimescaleDB image with toolkit support for CI/CD
+# Optimized for testing, not production HA workloads
+#
+# Usage:
+#   Local build:
+#     docker build -f .github/docker/Dockerfile.timescaledb -t edgehog-postgres:latest .
+#
+#   For GitHub Actions: Pre-build and push to registry, then reference in workflow
+#   For local development: Build locally and use with docker-compose
+#
+# Size comparison:
+#   - timescale/timescaledb-docker (Alpine, no toolkit):  ~300MB
+#   - timescale/timescaledb-docker-ha (Ubuntu, full HA):  ~2GB
+#   - This image (Ubuntu, toolkit only):                  ~800MB
+
+ARG PG_VERSION=17
+ARG TIMESCALEDB_VERSION=latest-pg17
+
+# Use the HA image as base (already has toolkit compiled)
+# but strip unnecessary HA components after
+FROM timescale/timescaledb-ha:${TIMESCALEDB_VERSION}
+
+ARG PG_VERSION
+
+LABEL maintainer="EdgeHog"
+LABEL description="Lightweight TimescaleDB with toolkit for CI/CD testing"
+
+# Remove HA-specific tools that we don't need for testing
+# This reduces image size from ~2GB to ~800MB
+RUN apt-get remove -y \
+    patroni \
+    pgbackrest \
+    pgbackrest-exporter \
+    pgbouncer-exporter \
+    barman \
+    && apt-get autoremove -y \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/* /var/cache/apt/*
+
+# Ensure TimescaleDB and toolkit are loaded
+RUN sed -i "s/shared_preload_libraries.*/shared_preload_libraries = 'timescaledb,timescaledb_toolkit'/" \
+    /usr/local/share/postgresql/postgresql.conf.sample
+
+EXPOSE 5432
+
+ENTRYPOINT ["/docker-entrypoint.sh"]
+CMD ["postgres"]

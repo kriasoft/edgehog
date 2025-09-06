@@ -1,0 +1,14 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "composite": true,
+    "baseUrl": "../.."
+  },
+  "references": [
+    { "path": "../types" },
+    { "path": "../utils" },
+    { "path": "../db" }
+  ],
+  "include": ["**/*.ts", "**/*.json", "ingestion/**/*.ts", "scripts/**/*.ts"],
+  "exclude": ["node_modules", "**/*.test.ts", "**/*.spec.ts"]
+}

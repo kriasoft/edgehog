@@ -1,0 +1,249 @@
+-- SPDX-FileCopyrightText: 2025-present EdgeHog
+-- SPDX-License-Identifier: AGPL-3.0-or-later
+--
+-- Provides: Optional performance indexes for common OHLCV query patterns
+-- Optional: NO
+-- Re-run safe: YES
+--
+-- ============================================================================
+-- Performance Indexes for OHLCV Data
+-- ============================================================================
+-- This migration adds optional indexes to optimize common query patterns.
+-- These indexes supplement the primary key (instrument_id, time) created
+-- in 04_ohlcv.sql.
+--
+-- When to Use This Migration:
+-- - Apply AFTER loading initial data (more efficient than building during load)
+-- - Only create indexes you actually need based on query patterns
+-- - Monitor query performance before/after to validate benefit
+--
+-- Index Design Philosophy:
+-- - Start minimal: Only add indexes when you have proven slow queries
+-- - Measure first: Use EXPLAIN ANALYZE to identify bottlenecks
+-- - Index size matters: Every index adds storage and slows writes
+-- - Compression-aware: Some indexes become less useful after compression
+--
+-- Design Decisions:
+-- - Covering Indexes: INCLUDE clause adds columns to index for index-only scans
+--   (PostgreSQL 11+). Useful for "SELECT time, close FROM ..." queries that
+--   can be satisfied entirely from index without table access.
+--
+-- - Partial Indexes: WHERE clauses create smaller indexes for specific queries
+--   (e.g., only recent data, only specific instruments). Saves space and
+--   improves query speed for filtered queries.
+--
+-- - JSONB Indexes: GIN indexes enable fast queries on metadata fields
+--   (e.g., "WHERE metadata->>'exchange' = 'binance'"). Expensive to maintain,
+--   only create if you query metadata frequently.
+--
+-- Pattern References:
+-- - PostgreSQL covering indexes for performance
+-- - TimescaleDB indexing best practices
+-- - Typical backtesting query patterns from Freqtrade, QuantConnect
+-- ============================================================================
+-- ============================================================================
+-- Workload Characterization & Index Strategy
+-- ============================================================================
+--
+-- PRIMARY WORKLOAD: Backtesting single instruments over date ranges
+--   SELECT time, open, high, low, close, volume
+--   FROM ohlcv_1m
+--   WHERE instrument_id = X AND time BETWEEN Y AND Z
+--   ORDER BY time ASC
+--
+-- This is 95%+ of queries. All index decisions optimize for this pattern.
+--
+-- INDEX PRIORITIES (in order of importance):
+--
+-- 1. PRIMARY KEY (instrument_id, time) [implicit index]
+--    - Created automatically by table definition in 04_ohlcv.sql
+--    - Critical for upserts and basic backtesting queries
+--    - NEVER drop this
+--
+-- 2. idx_ohlcv_1m_instrument_time_covering [covering index]
+--    - Enables index-only scans for backtesting queries (no table access needed)
+--    - Includes OHLCV columns directly in index
+--    - This is the "moneymaker" for 95% of workloads
+--    - Keep unless write amplification becomes severe
+--
+-- 3. idx_ohlcv_1m_time_instrument [cross-instrument queries]
+--    - Time-first ordering for market-wide analysis
+--    - Useful for correlation studies, market snapshots
+--    - DROP THIS FIRST if write amplification shows up
+--    - Less common query pattern (~5% of workload)
+--
+-- CHUNK EXCLUSION vs INDEXES:
+-- - TimescaleDB's chunk exclusion automatically skips time partitions
+-- - For time-range queries, chunk exclusion often eliminates need for time-only indexes
+-- - This is why we removed idx_ohlcv_1m_time from 04_ohlcv.sql (redundant)
+--
+-- WRITE AMPLIFICATION:
+-- - Each index adds write overhead during ingestion
+-- - Monitor ingestion performance: if throughput drops significantly,
+--   DROP idx_ohlcv_1m_time_instrument first (least common query pattern)
+-- - Keep idx_ohlcv_1m_instrument_time_covering unless writes become critical
+--
+-- COMPRESSION IMPACT:
+-- - After compression, some queries may not benefit from indexes
+-- - Monitor query plans on compressed vs uncompressed chunks
+-- - Compressed chunks use columnar storage which changes access patterns
+--
+-- ============================================================================
+-- ============================================================================
+-- Index 1: Instrument + Time (Covering)
+-- ============================================================================
+-- Optimizes the most common backtesting query pattern:
+-- SELECT time, open, high, low, close, volume
+-- FROM ohlcv_1m
+-- WHERE instrument_id = X AND time BETWEEN Y AND Z
+--
+-- This index allows PostgreSQL to satisfy the query entirely from the index
+-- without accessing the table (index-only scan). Significant performance gain
+-- for queries that don't need all columns.
+CREATE INDEX IF NOT EXISTS idx_ohlcv_1m_instrument_time_covering ON market.ohlcv_1m (instrument_id, time DESC) INCLUDE (
+  open,
+  high,
+  low,
+  close,
+  volume,
+  trades
+);
+
+COMMENT ON INDEX market.idx_ohlcv_1m_instrument_time_covering IS 'Covering index for common OHLCV queries (instrument + time range)';
+
+-- ============================================================================
+-- Index 2: Recent Data Only (Partial)
+-- ============================================================================
+-- NOTE: Partial indexes with NOW() cannot be created because NOW() is not
+-- immutable (returns different values over time). Instead, use a regular
+-- index and rely on TimescaleDB's automatic chunk exclusion for performance.
+--
+-- Alternative approach: Create partial index for a specific date range
+-- Example:
+-- CREATE INDEX IF NOT EXISTS idx_ohlcv_1m_recent
+--   ON market.ohlcv_1m (instrument_id, time DESC)
+--   WHERE time > '2024-01-01'::timestamptz;
+--
+-- Or rely on TimescaleDB's chunk-based indexing for time-range queries.
+-- ============================================================================
+-- Index 3: Cross-Instrument Time Queries
+-- ============================================================================
+-- Optimizes queries that scan all instruments for a specific time range.
+-- Less common but useful for market-wide analysis.
+--
+-- Use case: Get all instruments' closing prices at specific time
+-- SELECT instrument_id, close FROM ohlcv_1m WHERE time = '2024-01-01 00:00:00'
+CREATE INDEX IF NOT EXISTS idx_ohlcv_1m_time_instrument ON market.ohlcv_1m (time DESC, instrument_id) INCLUDE (
+  close,
+  volume
+);
+
+COMMENT ON INDEX market.idx_ohlcv_1m_time_instrument IS 'Index for cross-instrument queries at specific times';
+
+-- ============================================================================
+-- Index 4: JSONB Metadata (Optional - Expensive!)
+-- ============================================================================
+-- Enables fast queries on JSONB metadata fields.
+-- ONLY create this if you frequently query metadata!
+--
+-- Use case: Find candles with specific metadata
+-- SELECT * FROM ohlcv_1m WHERE metadata->>'source' = 'websocket'
+-- SELECT * FROM ohlcv_1m WHERE metadata @> '{"verified": true}'
+--
+-- WARNING: GIN indexes are large and slow to maintain. Only create if you
+-- actually query metadata fields regularly.
+-- Uncomment if you need JSONB queries:
+-- CREATE INDEX IF NOT EXISTS idx_ohlcv_1m_metadata_gin
+--   ON market.ohlcv_1m USING GIN (metadata);
+--
+-- COMMENT ON INDEX market.idx_ohlcv_1m_metadata_gin IS
+--   'GIN index for JSONB metadata queries (expensive to maintain)';
+-- ============================================================================
+-- Index 5: Specific Metadata Keys (Better Alternative to GIN)
+-- ============================================================================
+-- If you only query specific metadata keys, create btree indexes on those
+-- keys instead of a full GIN index. Much faster and smaller.
+--
+-- Example: Index for funding rate queries (futures/perps)
+-- SELECT * FROM ohlcv_1m
+-- WHERE instrument_id = X AND (metadata->>'funding_rate')::numeric > 0.001
+-- Uncomment if you query specific metadata fields:
+-- CREATE INDEX IF NOT EXISTS idx_ohlcv_1m_funding_rate
+--   ON market.ohlcv_1m (instrument_id, ((metadata->>'funding_rate')::numeric))
+--   WHERE metadata ? 'funding_rate';
+--
+-- COMMENT ON INDEX market.idx_ohlcv_1m_funding_rate IS
+--   'Index for funding rate queries on futures/perpetuals';
+-- ============================================================================
+-- Continuous Aggregates - Additional Indexes
+-- ============================================================================
+-- The continuous aggregates already have indexes created in 05_continuous_aggregates.sql:
+-- - idx_ohlcv_5m_instrument_time
+-- - idx_ohlcv_15m_instrument_time
+-- - idx_ohlcv_1h_instrument_time
+-- - idx_ohlcv_4h_instrument_time
+-- - idx_ohlcv_1d_instrument_time
+--
+-- NOTE: Cannot create covering indexes (with INCLUDE) on TimescaleDB continuous
+-- aggregates because they are implemented as views over internal hypertables,
+-- not as true materialized views. The existing indexes are sufficient for most
+-- query patterns.
+--
+-- If you need covering indexes, create them on the underlying hypertable
+-- or use regular indexes on the continuous aggregate views.
+-- ============================================================================
+-- Index Maintenance Commands
+-- ============================================================================
+-- Check index usage statistics:
+-- SELECT
+--   schemaname || '.' || tablename AS table,
+--   indexname,
+--   idx_scan AS scans,
+--   idx_tup_read AS tuples_read,
+--   idx_tup_fetch AS tuples_fetched,
+--   pg_size_pretty(pg_relation_size(indexrelid)) AS size
+-- FROM pg_stat_user_indexes
+-- WHERE schemaname = 'market'
+-- ORDER BY idx_scan ASC;
+--
+-- Find unused indexes (candidates for removal):
+-- SELECT
+--   schemaname || '.' || tablename AS table,
+--   indexname,
+--   pg_size_pretty(pg_relation_size(indexrelid)) AS size
+-- FROM pg_stat_user_indexes
+-- WHERE schemaname = 'market'
+--   AND idx_scan = 0
+--   AND indexname NOT LIKE '%_pkey';
+--
+-- Rebuild bloated indexes:
+-- REINDEX INDEX CONCURRENTLY market.idx_ohlcv_1m_instrument_time_covering;
+--
+-- Drop an index if it's not being used:
+-- DROP INDEX IF EXISTS market.idx_ohlcv_1m_metadata_gin;
+-- ============================================================================
+-- ============================================================================
+-- Performance Testing
+-- ============================================================================
+-- Before creating indexes, test query performance:
+-- EXPLAIN (ANALYZE, BUFFERS) SELECT ...
+--
+-- After creating indexes, test again:
+-- EXPLAIN (ANALYZE, BUFFERS) SELECT ...
+--
+-- Look for:
+-- - "Index Scan" or "Index Only Scan" (good)
+-- - "Seq Scan" on large tables (usually bad)
+-- - "Buffers: shared hit" (data in cache, fast)
+-- - Actual time vs Planning time
+--
+-- Example test query:
+-- EXPLAIN (ANALYZE, BUFFERS)
+-- SELECT time, close, volume
+-- FROM market.ohlcv_1m
+-- WHERE instrument_id = 1
+--   AND time BETWEEN '2024-01-01' AND '2024-12-31';
+--
+-- With covering index: "Index Only Scan" (very fast)
+-- Without covering index: "Index Scan" + table access (slower)
+-- ============================================================================

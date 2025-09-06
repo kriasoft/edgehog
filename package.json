@@ -1,0 +1,124 @@
+{
+  "name": "@edgehog/root",
+  "version": "0.0.1",
+  "description": "Open-source algo trading SDK for TypeScript & Bun. Build, backtest, and run trading strategies with edge.",
+  "private": true,
+  "license": "Apache-2.0",
+  "author": {
+    "name": "Kriasoft",
+    "url": "https://kriasoft.com"
+  },
+  "homepage": "https://github.com/kriasoft/edgehog",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kriasoft/edgehog.git"
+  },
+  "bugs": {
+    "url": "https://github.com/kriasoft/edgehog/issues"
+  },
+  "keywords": [
+    "trading",
+    "algorithm",
+    "backtest",
+    "typescript",
+    "bun",
+    "sdk",
+    "cli"
+  ],
+  "type": "module",
+  "engines": {
+    "bun": ">=1.3.0"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "types": "./packages/edgehog/index.ts",
+  "exports": {
+    ".": {
+      "types": "./packages/edgehog/index.ts",
+      "default": "./packages/edgehog/index.ts"
+    },
+    "./cli": {
+      "types": "./packages/edgehog/index.ts",
+      "default": "./packages/edgehog/index.ts"
+    },
+    "./types": {
+      "types": "./packages/types/index.ts",
+      "default": "./packages/types/index.ts"
+    },
+    "./utils": {
+      "types": "./packages/utils/index.ts",
+      "default": "./packages/utils/index.ts"
+    },
+    "./db": {
+      "types": "./packages/db/index.ts",
+      "default": "./packages/db/index.ts"
+    },
+    "./market": {
+      "types": "./packages/market/src/index.ts",
+      "default": "./packages/market/src/index.ts"
+    },
+    "./trading": {
+      "types": "./packages/trading/index.ts",
+      "default": "./packages/trading/index.ts"
+    },
+    "./backtest": {
+      "types": "./packages/backtest/index.ts",
+      "default": "./packages/backtest/index.ts"
+    },
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "edgehog": "./packages/edgehog/cli.ts"
+  },
+  "sideEffects": false,
+  "dependencies": {
+    "edgehog": "workspace:*"
+  },
+  "devDependencies": {
+    "@changesets/changelog-github": "^0.5.1",
+    "@changesets/cli": "^2.29.7",
+    "@types/bun": "^1.3.1",
+    "gh-pages": "^6.3.0",
+    "prettier": "^3.6.2",
+    "prettier-plugin-sql": "^0.19.2",
+    "typescript": "^5.9.3",
+    "vitepress": "^1.6.4"
+  },
+  "scripts": {
+    "build": "set -e; for dir in packages/*/; do (cd \"$dir\" && bun run build); done",
+    "test": "bun test",
+    "test:watch": "bun test --watch",
+    "pre-publish": "bun scripts/pre-publish.ts",
+    "prepublishOnly": "bun run pre-publish",
+    "version-packages": "changeset version",
+    "release": "changeset publish",
+    "changeset": "changeset",
+    "changeset:status": "changeset status",
+    "docs:dev": "vitepress dev",
+    "docs:build": "vitepress build",
+    "docs:preview": "vitepress preview",
+    "docs:deploy": "gh-pages -d .vitepress/dist -b main -o docs",
+    "db": "bun run packages/edgehog/cli.ts db"
+  },
+  "prettier": {
+    "semi": true,
+    "trailingComma": "all",
+    "singleQuote": false,
+    "printWidth": 80,
+    "tabWidth": 2,
+    "overrides": [
+      {
+        "files": "**/*.sql",
+        "options": {
+          "language": "postgresql",
+          "database": "postgresql",
+          "plugins": [
+            "prettier-plugin-sql"
+          ]
+        }
+      }
+    ]
+  }
+}

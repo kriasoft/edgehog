@@ -1,0 +1,54 @@
+{
+  "editor.codeActionsOnSave": {
+    "source.organizeImports": "explicit"
+  },
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+  "editor.formatOnSave": true,
+  "editor.tabSize": 2,
+  "errorLens.enabledDiagnosticLevels": ["error"],
+  "markdownlint.config": {
+    "MD022": false,
+    "MD032": false
+  },
+  "dbcode.connections": [
+    {
+      "connectionId": "tH3In8_NTNTj8F0NkPdAl",
+      "name": "localhost",
+      "driver": "postgres",
+      "color": "#8EA23B",
+      "connectionType": "host",
+      "host": "localhost",
+      "port": 5432,
+      "ssl": false,
+      "username": "postgres",
+      "savePassword": "secretStorage",
+      "database": "edgehog",
+      "readOnly": false,
+      "connectionTimeout": 30
+    }
+  ],
+  "cSpell.words": [
+    "backfill",
+    "backtest",
+    "backtesting",
+    "btrim",
+    "bunx",
+    "bybit",
+    "ccxt",
+    "citext",
+    "denoland",
+    "dotenv",
+    "edgehog",
+    "fintech",
+    "freqtrade",
+    "hypertable",
+    "hypertables",
+    "ohlcv",
+    "psql",
+    "schemaname",
+    "tablename",
+    "timescaledb",
+    "vite",
+    "vitepress"
+  ]
+}

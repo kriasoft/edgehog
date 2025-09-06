@@ -1,0 +1,17 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "moduleDetection": "force"
+  },
+  "include": [
+    "index.ts",
+    "diagnostics.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist",
+    "*.test.ts",
+    "scripts"
+  ]
+}

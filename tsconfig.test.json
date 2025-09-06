@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    // Test environment
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
+    "types": ["bun"]
+  },
+  "include": ["**/*.test.ts", "**/*.spec.ts"],
+  "exclude": ["node_modules", "**/*.d.ts"]
+}

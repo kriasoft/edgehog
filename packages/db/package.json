@@ -1,0 +1,93 @@
+{
+  "name": "@edgehog/db",
+  "version": "0.0.0",
+  "description": "PostgreSQL + TimescaleDB schema and migrations for crypto market data with automatic OHLCV aggregation and sub-second queries",
+  "keywords": [
+    "backtest",
+    "backtesting",
+    "binance",
+    "bun",
+    "bybit",
+    "ccxt",
+    "coinbase",
+    "crypto",
+    "cryptocurrency",
+    "database",
+    "fintech",
+    "kraken",
+    "kukoin",
+    "market-data",
+    "migrations",
+    "ohlcv",
+    "postgresql",
+    "schema",
+    "time-series",
+    "timescale",
+    "timescaledb",
+    "trading",
+    "typescript"
+  ],
+  "author": {
+    "name": "Kriasoft",
+    "url": "https://github.com/kriasoft/edgehog"
+  },
+  "license": "Apache-2.0",
+  "homepage": "https://edgehog.dev",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kriasoft/edgehog.git",
+    "directory": "packages/db"
+  },
+  "bugs": {
+    "url": "https://github.com/kriasoft/edgehog/issues",
+  },
+  "engines": {
+    "bun": ">=1.3.0",
+    "deno": ">=2.0.0",
+    "node": ">=22.0.0"
+  },
+  "type": "module",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "bun": {
+        "types": "./index.ts",
+        "import": "./index.ts"
+      },
+      "deno": {
+        "types": "./index.ts",
+        "import": "./index.ts"
+      },
+      "node": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js"
+      },
+      "default": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "schema",
+    "**/*.ts",
+    "!**/*.test.ts"
+  ],
+  "dependencies": {
+    "execa": "^9.6.0",
+    "fast-glob": "^3.3.2"
+  },
+  "devDependencies": {},
+  "scripts": {
+    "build": "bun run scripts/build.ts",
+    "test": "bun test",
+    "test:unit": "bun test index.test.ts",
+    "test:node": "bun test --grep 'Node.js'",
+    "test:watch": "bun test --watch",
+    "prepublishOnly": "bun run build",
+    "lint:schema": "bun run scripts/lint.ts"
+  }
+}

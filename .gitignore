@@ -1,0 +1,42 @@
+# dependencies (bun install)
+node_modules
+
+# output
+dist/
+packages/*/dist/
+*.tgz
+
+# code coverage
+coverage
+*.lcov
+
+# logs
+logs
+_.log
+report.[0-9]_.[0-9]_.[0-9]_.[0-9]_.json
+
+# Local overrides
+.env.*.local
+.env.local
+**/*.local.json
+**/*.local.md
+**/*.local.ts
+**/*.local.yml
+
+# VitePress
+.vitepress/dist
+.vitepress/cache
+
+# caches
+.eslintcache
+.cache
+*.tsbuildinfo
+
+# IntelliJ based IDEs
+.idea
+
+# Finder (MacOS) folder config
+.DS_Store
+
+# Pre-publish generated files
+.package.json.publish

@@ -1,0 +1,17 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "composite": true,
+    "baseUrl": "."
+  },
+  "references": [
+    { "path": "packages/types" },
+    { "path": "packages/utils", "prepend": false },
+    { "path": "packages/db", "prepend": false },
+    { "path": "packages/market", "prepend": false },
+    { "path": "packages/trading", "prepend": false },
+    { "path": "packages/backtest", "prepend": false },
+    { "path": "packages/edgehog", "prepend": false }
+  ],
+  "include": []
+}

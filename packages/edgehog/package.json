@@ -1,0 +1,96 @@
+{
+  "name": "edgehog",
+  "version": "0.0.1",
+  "description": "Open-source algo trading SDK for TypeScript & Bun. Build, backtest, and run trading strategies with edge.",
+  "license": "Apache-2.0",
+  "author": {
+    "name": "Kriasoft",
+    "url": "https://github.com/kriasoft/edgehog"
+  },
+  "homepage": "https://edgehog.dev",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kriasoft/edgehog.git",
+    "directory": "packages/edgehog"
+  },
+  "bugs": {
+    "url": "https://github.com/kriasoft/edgehog/issues"
+  },
+  "keywords": [
+    "trading",
+    "algorithm",
+    "backtest",
+    "typescript",
+    "bun",
+    "sdk",
+    "cli"
+  ],
+  "type": "module",
+  "engines": {
+    "bun": ">=1.3.0"
+  },
+  "types": "./index.ts",
+  "exports": {
+    ".": {
+      "types": "./index.ts",
+      "default": "./index.ts"
+    },
+    "./cli": {
+      "types": "./index.ts",
+      "default": "./index.ts"
+    },
+    "./types": {
+      "types": "../types/index.ts",
+      "default": "../types/index.ts"
+    },
+    "./utils": {
+      "types": "../utils/index.ts",
+      "default": "../utils/index.ts"
+    },
+    "./db": {
+      "types": "../db/index.ts",
+      "default": "../db/index.ts"
+    },
+    "./market": {
+      "types": "../market/src/index.ts",
+      "default": "../market/src/index.ts"
+    },
+    "./trading": {
+      "types": "../trading/index.ts",
+      "default": "../trading/index.ts"
+    },
+    "./backtest": {
+      "types": "../backtest/index.ts",
+      "default": "../backtest/index.ts"
+    },
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "edgehog": "./cli.ts"
+  },
+  "sideEffects": false,
+  "files": [
+    "index.ts",
+    "cli.ts",
+    "commands",
+    "daemon",
+    "lib",
+    "tui"
+  ],
+  "dependencies": {
+    "@clack/prompts": "^0.11.0",
+    "@edgehog/backtest": "workspace:*",
+    "@edgehog/db": "workspace:*",
+    "@edgehog/market": "workspace:*",
+    "@edgehog/trading": "workspace:*",
+    "@edgehog/types": "workspace:*",
+    "@edgehog/utils": "workspace:*",
+    "commander": "^14.0.2",
+    "listr2": "^9.0.5"
+  },
+  "devDependencies": {},
+  "scripts": {
+    "build": "echo 'CLI package ready (Bun runtime - no compilation needed)'",
+    "prepublishOnly": "bun run build"
+  }
+}

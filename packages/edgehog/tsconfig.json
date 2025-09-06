@@ -1,0 +1,17 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "composite": true,
+    "baseUrl": "../.."
+  },
+  "references": [
+    { "path": "../types" },
+    { "path": "../utils" },
+    { "path": "../db" },
+    { "path": "../market" },
+    { "path": "../trading" },
+    { "path": "../backtest" }
+  ],
+  "include": ["**/*.ts", "**/*.json"],
+  "exclude": ["node_modules", "**/*.test.ts", "**/*.spec.ts"]
+}
